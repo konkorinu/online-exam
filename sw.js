@@ -1,4 +1,4 @@
-const CACHE_NAME = "konkorinu-pwa-v25";
+const CACHE_NAME = "konkorinu-pwa-v26-logo";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./offline.html"];
 
 self.addEventListener("install", event => {
