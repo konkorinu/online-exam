@@ -389,6 +389,45 @@ body.dark .captcha-status.verified{background:#183c2b;color:#9be0b5}body.dark .c
 /* Compact single-question authoring and expandable exam question bank */
 .questionForm .options{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.option-editor-row{padding:12px;border:1px solid #e3d8f8;border-radius:16px;background:#ffffff80;min-width:0}.option-editor-row>input{width:100%;min-width:0}.correct-pick{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6846a7;font-weight:700}.correct-pick input{width:18px;height:18px;accent-color:#6f42c1}.exam-question-bank{margin-top:16px;border:1px solid #d9c9f8;border-radius:18px;background:#ffffff65;overflow:hidden}.exam-question-bank>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;cursor:pointer;list-style:none;font-weight:900;color:#5a399c}.exam-question-bank>summary::-webkit-details-marker,.question-entry>summary::-webkit-details-marker{display:none}.exam-question-bank>summary:after{content:"＋";font-size:18px}.exam-question-bank[open]>summary:after{content:"−"}.question-bank-count{font-size:12px;color:#8067b1;font-weight:700}.exam-question-bank .qList{display:grid;gap:8px;padding:0 12px 12px}.question-entry{border:1px solid #e5daf8;border-radius:14px;background:#ffffff80;overflow:hidden}.question-entry>summary{display:flex;align-items:flex-start;gap:10px;padding:13px;cursor:pointer;list-style:none;font-weight:700}.question-entry>summary:after{content:"⌄";margin-right:auto;color:#8067b1}.question-entry[open]>summary:after{content:"⌃"}.question-entry-number{flex:none;color:#7951c9;font-size:12px}.question-entry-prompt{white-space:pre-wrap;overflow-wrap:anywhere}.question-entry-content{margin:0 10px 10px;padding:12px;display:grid;gap:12px}.question-answer-list{display:grid;gap:7px}.question-answer-option{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e5daf8;border-radius:12px;min-width:0}.question-answer-option.is-correct{background:#e8f7ed;border-color:#8bc9a0;color:#205d36}.question-answer-label{flex:none;font-size:12px;font-weight:800}.question-answer-text{overflow-wrap:anywhere;flex:1}.correct-answer-badge{font-size:11px;white-space:nowrap;color:#20663a}.question-entry-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.question-entry-controls select{flex:1;min-width:130px}.question-entry-controls button{padding:8px 12px}.bulk-question-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bulk-question-tools select,.bulk-question-tools input{min-width:0;flex:1}body.dark .option-editor-row,body.dark .exam-question-bank,body.dark .question-entry{background:#2d2142;border-color:#4b3566}body.dark .exam-question-bank>summary{color:#e2d3ff}body.dark .question-answer-option{background:#302343;border-color:#4b3566;color:#eee5ff}body.dark .question-answer-option.is-correct{background:#173d2b;border-color:#388a5c;color:#b8f0c8}body.dark .correct-pick{color:#c6b2ef}
 @media(max-width:600px){.questionForm .options{grid-template-columns:1fr}.question-entry-controls select{flex-basis:100%}.question-entry-controls button{flex:1}.exam-question-bank>summary{padding:13px}}
+
+/* Final theme lock: purple + white in light mode, coordinated purple night mode */
+:root{color-scheme:light;--kp:#6f42c1;--kpd:#4e258f;--kps:#d9c8ff;--kpp:#f2ecff;--muted:#766b89}
+body:not(.dark){color-scheme:light;background:radial-gradient(ellipse at 8% 4%,#e8ddff 0,transparent 36%),radial-gradient(ellipse at 94% 24%,#f4eaff 0,transparent 30%),linear-gradient(135deg,#fff 0%,#f8f5ff 55%,#f0eaff 100%);color:#302344}
+body:not(.dark) .card,body:not(.dark) .item,body:not(.dark) .stat,body:not(.dark) .option,body:not(.dark) .profile-card{background:#ffffffed;border-color:#e8def8;box-shadow:0 14px 42px #4e258f12}
+body:not(.dark) .hero,body:not(.dark) .admin-dashboard-header{background:linear-gradient(125deg,#4e258f,#7650c7 55%,#b49af2);color:#fff}
+body:not(.dark) .hero p,body:not(.dark) .hero-kicker{color:#f3eaff}
+body:not(.dark) button:not(.alt):not(.red),body:not(.dark) .tabs button.active{background:linear-gradient(135deg,#6f42c1,#9b7be3);color:#fff;border-color:transparent}
+body:not(.dark) button.alt,body:not(.dark) .tabs button{background:#f2ecff;color:#58358f;border-color:#dfd0fa;box-shadow:none}
+body:not(.dark) input,body:not(.dark) textarea,body:not(.dark) select{background:#fff;color:#302344;border-color:#ded2f0}
+body:not(.dark) input:focus,body:not(.dark) textarea:focus,body:not(.dark) select:focus{border-color:#9877d9;box-shadow:0 0 0 4px #9877d926}
+body:not(.dark) .muted,body:not(.dark) footer,body:not(.dark) .footer-credit{color:#796d8c}
+body:not(.dark) .good,body:not(.dark) .timer,body:not(.dark) .support a,body:not(.dark) .brand{color:#6f42c1}
+body:not(.dark) .checkrow,body:not(.dark) .captcha-card{background:#fff;border-color:#e2d5f5}
+body:not(.dark) .checkrow input,body:not(.dark) input[type=checkbox],body:not(.dark) input[type=radio]{accent-color:#6f42c1}
+body:not(.dark) .checkrow.done,body:not(.dark) .captcha-card.is-verified .captcha-check{background:#f2ecff;border-color:#bca5e8}
+body:not(.dark) .captcha-card.is-verified .captcha-label,body:not(.dark) .captcha-label{color:#58358f}
+body:not(.dark) .captcha-check{background:#fff;border-color:#d8c9ef}
+body:not(.dark) .captcha-status{background:#f2ecff;color:#58358f}
+body:not(.dark) .question-answer-option.is-correct{background:#f2ecff;border-color:#bca5e8;color:#58358f}
+body:not(.dark) .footer-credit{color:#796d8c}
+body.dark{color-scheme:dark;--muted:#c5b7df;background:radial-gradient(ellipse at 8% 4%,#39245d 0,transparent 36%),linear-gradient(135deg,#171221,#241a36 65%,#171421);color:#f4efff}
+body.dark .card,body.dark .item,body.dark .stat,body.dark .option,body.dark .profile-card{background:#281d3ddd;border-color:#4b3566;color:#f4efff}
+body.dark .hero,body.dark .admin-dashboard-header{background:linear-gradient(125deg,#4e258f,#7550c8 55%,#9a7ce0);color:#fff}
+body.dark input,body.dark textarea,body.dark select{background:#211832;color:#f4efff;border-color:#4b3566}
+body.dark button.alt,body.dark .tabs button{background:#302343;color:#e2d3ff;border-color:#4b3566}
+body.dark button:not(.alt):not(.red),body.dark .tabs button.active{background:linear-gradient(135deg,#6f42c1,#9b7be3);color:#fff}
+body.dark .muted,body.dark footer,body.dark .footer-credit{color:#c5b7df}
+body.dark .good,body.dark .timer,body.dark .support a{color:#c6aaff}
+body.dark .checkrow,body.dark .captcha-card{background:#2d2142;border-color:#4b3566}
+body.dark .checkrow.done,body.dark .captcha-card.is-verified .captcha-check{background:#39245d;border-color:#8062b5}
+body.dark .captcha-label,body.dark .captcha-copy strong,body.dark .captcha-hint{color:#e2d3ff}
+body.dark .captcha-check{background:#211832;border-color:#60477e}
+body.dark .captcha-checkmark{background:#211832;border-color:#8062b5}
+body.dark .captcha-check input:checked+.captcha-checkmark{background:#6f42c1;border-color:#6f42c1;color:#fff}
+body.dark .captcha-status{background:#39245d;color:#e2d3ff}
+body.dark .question-answer-option.is-correct{background:#39245d;border-color:#8062b5;color:#e2d3ff}
+body.dark .theme{color:#e2d3ff}
+
 </style><script>
 window.examSupabaseReady=new Promise((resolve,reject)=>{
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
