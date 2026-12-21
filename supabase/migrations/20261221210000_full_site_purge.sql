@@ -4,7 +4,7 @@ create or replace function public.purge_all_site_data()
 returns jsonb
 language plpgsql
 security definer
-set search_path = pg_catalog, public, auth, private, realtime, cron, pg_temp
+set search_path = ''
 as $function$
 declare
   v_table record;
