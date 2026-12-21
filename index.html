@@ -539,7 +539,7 @@ body.exam-taking:before,body.exam-taking:after{animation:none!important;opacity:
 
 
 /* Danger zone · Red/black Liquid Glass */
-.danger-zone-card{position:relative;overflow:hidden;border:1px solid rgba(255,63,79,.62)!important;background:linear-gradient(145deg,rgba(18,18,22,.96),rgba(54,13,22,.91))!important;box-shadow:0 18px 55px rgba(20,0,5,.25),0 0 0 1px rgba(255,75,90,.12),inset 0 1px rgba(255,255,255,.16)!important;color:#fff}
+.danger-zone-card{position:relative;overflow:hidden;border:1px solid rgba(255,63,79,.62)!important;background:linear-gradient(145deg,#8f1028 0%,#d52d49 52%,#760d24 100%)!important;box-shadow:0 18px 55px rgba(20,0,5,.25),0 0 0 1px rgba(255,75,90,.12),inset 0 1px rgba(255,255,255,.16)!important;color:#fff}
 .danger-zone-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ff263f,#ff9a9f,#ff263f);box-shadow:0 0 24px #ff334f}
 .danger-zone-heading{display:flex;align-items:center;gap:14px;margin:-16px -16px 18px;padding:18px 16px;background:linear-gradient(120deg,rgba(8,8,11,.98),rgba(105,13,28,.94));border-bottom:1px solid rgba(255,72,88,.42)}
 .danger-zone-heading h2{margin:0;color:#fff}.danger-zone-heading p{margin:4px 0 0;color:#ffc1c8;font-size:12px}
@@ -628,7 +628,7 @@ input:focus,textarea:focus,select:focus{border-color:#9b7ce0!important;box-shado
 .muted,.field label{color:var(--kg-muted)!important}
 .item{border-radius:21px!important}
 .admin-user-filters,.admin-exam-tools,.exam-ux-toolbar{padding:12px;border-radius:20px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.72)}
-.danger-zone-card{background:linear-gradient(145deg,rgba(22,17,25,.97),rgba(55,20,29,.94))!important;border:1px solid rgba(255,90,105,.48)!important;color:#fff!important;box-shadow:0 22px 58px rgba(77,13,28,.2),inset 0 1px rgba(255,255,255,.12)!important}
+.danger-zone-card{background:linear-gradient(145deg,#94142d 0%,#d92e4b 52%,#760d24 100%)!important;border:1px solid rgba(255,90,105,.48)!important;color:#fff!important;box-shadow:0 22px 58px rgba(77,13,28,.2),inset 0 1px rgba(255,255,255,.12)!important}
 .danger-zone-card .danger-zone-heading h2,.danger-zone-card .danger-zone-heading p{color:#fff!important}
 .danger-zone-card .danger-icon{background:linear-gradient(145deg,#ff6472,#b91f3d)!important;color:#fff!important;box-shadow:0 8px 24px rgba(255,54,80,.26)!important}
 .danger-flow{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:24px!important;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);padding:20px}
@@ -805,11 +805,31 @@ async function showAdminUserDetails(u){
   search.addEventListener("input",render);render();
 }
 
-function downloadCsv(filename,rows){
+async function downloadBlobCompat(blob,filename,title="دانلود فایل"){
+  const file=typeof File!=="undefined"?new File([blob],filename,{type:blob.type||"application/octet-stream"}):null;
+  if(file&&typeof navigator!=="undefined"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title});
+    return "shared";
+  }
+  const URLApi=typeof globalThis!=="undefined"?globalThis.URL:null;
+  if(URLApi&&typeof URLApi.createObjectURL==="function"){
+    const href=URLApi.createObjectURL(blob),a=document.createElement("a");
+    a.href=href;a.download=filename;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+    if(typeof URLApi.revokeObjectURL==="function")setTimeout(()=>URLApi.revokeObjectURL(href),30000);
+    return "downloaded";
+  }
+  if(typeof FileReader!=="undefined"){
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error("خواندن فایل برای دانلود ناموفق بود"));reader.readAsDataURL(blob)});
+    const a=document.createElement("a");a.href=dataUrl;a.download=filename;a.target="_blank";a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+    return "downloaded";
+  }
+  throw new Error("مرورگر این دستگاه روش دانلود فایل را پشتیبانی نمی‌کند.");
+}
+async function downloadCsv(filename,rows){
   const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
   const csv="\uFEFF"+(rows||[]).map(row=>(row||[]).map(quote).join(",")).join("\r\n");
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  await downloadBlobCompat(blob,filename,"خروجی نتایج کنکورینو");
 }
 async function exportAllResults(){
   if(profile?.role!=="admin"){alert("فقط مدیر می‌تواند خروجی نتایج را دریافت کند.");return}
@@ -829,7 +849,7 @@ async function exportAllResults(){
       if(batch.length<pageSize)break;
       offset+=pageSize;
     }
-    downloadCsv("konkorinu-results-"+new Date().toISOString().slice(0,10)+".csv",rows);
+    await downloadCsv("konkorinu-results-"+new Date().toISOString().slice(0,10)+".csv",rows);
   }catch(err){alert("خروجی نتایج آماده نشد: "+(err.message||String(err)))}
   finally{if(button)button.disabled=false}
 }
@@ -1242,20 +1262,7 @@ function setupDangerZone(){
  root.innerHTML='<div class="danger-warning"><strong>حذف کامل اطلاعات سامانه</strong><p>این عملیات برگشت‌پذیر نیست.</p></div><button id="dangerStart" type="button" class="danger-start-button">ورود به مراحل حذف نهایی</button><div id="dangerFlow" class="danger-flow hidden" aria-live="polite"></div>';
  const flow=$("dangerFlow"),start=$("dangerStart");let countdown=null,backupDone=false;
  const stopCountdown=()=>{if(countdown){clearInterval(countdown);countdown=null}};
- const downloadBlob=async(blob,filename)=>{
-  const canObjectUrl=typeof globalThis.URL!=="undefined"&&typeof globalThis.URL.createObjectURL==="function";
-  let href=null,objectUrl=false;
-  if(canObjectUrl){href=globalThis.URL.createObjectURL(blob);objectUrl=true}
-  else if(typeof FileReader!=="undefined"){
-   href=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error("خواندن فایل برای دانلود ناموفق بود"));reader.readAsDataURL(blob)});
-  }else if(typeof navigator!=="undefined"&&typeof navigator.share==="function"&&typeof File!=="undefined"){
-   const file=new File([blob],filename,{type:blob.type||"application/json"});
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"بک‌آپ کنکورینو"});return}
-   throw new Error("مرورگر این دستگاه روش دانلود فایل را پشتیبانی نمی‌کند.");
-  }else throw new Error("مرورگر این دستگاه امکان ساخت لینک دانلود فایل را ندارد.");
-  const a=document.createElement("a");a.href=href;a.download=filename;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
-  if(objectUrl&&typeof globalThis.URL.revokeObjectURL==="function")setTimeout(()=>globalThis.URL.revokeObjectURL(href),30000);
- };
+ const downloadBlob=(blob,filename)=>downloadBlobCompat(blob,filename,"بک اپ کامل کنکورینو");
  const showCaptcha=()=>{resetCaptcha("danger");flow.innerHTML='<h3>مرحله اول</h3><div class="captcha-card" id="dangerCaptchaCard"><div class="captcha-head"><span class="captcha-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="captcha-copy"><strong>تأیید</strong></span><span id="dangerCaptchaStatus" class="captcha-status" role="status">…</span></div><label class="captcha-check" for="dangerCaptchaCheck"><input id="dangerCaptchaCheck" type="checkbox"><span class="captcha-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="captcha-label">من ربات نیستم</span></label></div><p id="dangerCaptchaMsg" class="muted"></p>';
   $("dangerCaptchaCheck").addEventListener("change",()=>beginCaptchaCheck("danger"));
   const watch=setInterval(()=>{if(!flow.isConnected||!$("dangerCaptchaStatus")){clearInterval(watch);return}if(captchaChecks.danger){clearInterval(watch);showEasyMath()}},250);
@@ -1263,7 +1270,7 @@ function setupDangerZone(){
  const showEasyMath=()=>{flow.innerHTML='<h3>مرحله دوم</h3><p>۷ + ۸ = ؟</p><form id="dangerEasyForm" class="danger-math-form"><input id="dangerEasyAnswer" inputmode="numeric" autocomplete="off" placeholder="پاسخ" required><button type="submit">ثبت</button></form><p id="dangerEasyMsg" class="muted"></p>';$("dangerEasyForm").onsubmit=e=>{e.preventDefault();if(normalizeDigits($("dangerEasyAnswer").value).trim()!=="15"){$("dangerEasyMsg").textContent="پاسخ نادرست است.";return}showSureQuestion()}};
  const showSureQuestion=()=>{flow.innerHTML='<h3>مرحله سوم</h3><p>آیا ادامه می‌دهید؟</p><div class="danger-actions"><button id="dangerSureYes" type="button">بله</button><button id="dangerSureNo" type="button" class="alt">نه</button></div><p id="dangerSureMsg" class="muted"></p>';$("dangerSureNo").onclick=()=>{$("dangerSureMsg").textContent="خب مرض داری تا اینجا اومدی؟ 😂💜";$("dangerSureYes").disabled=true;$("dangerSureNo").disabled=true};$("dangerSureYes").onclick=showBackupGate};
  const backupTables=["exam_categories","exams","exam_category_settings","questions","options","answer_keys","exam_allowed_users","profiles","exam_attempts","exam_activity_logs","app_settings"];
- const showBackupGate=()=>{backupDone=false;flow.innerHTML='<h3>بک اپ</h3><p>برای ادامه، یک فایل پشتیبان از اطلاعاتی که حساب مدیر اجازه دسترسی به آن‌ها دارد تهیه کن.</p><button id="dangerBackupButton" type="button" class="danger-payment-confirm">تهیه و دانلود بک اپ</button><p id="dangerBackupStatus" class="muted" role="status">پس از تکمیل موفق دانلود، مرحله بعد باز می‌شود.</p><div id="dangerAfterBackup" class="hidden"><button id="dangerRadicalNext" type="button">رفتن به سؤال رادیکالی</button></div>';
+ const showBackupGate=()=>{backupDone=false;flow.innerHTML='<h3>بک اپ</h3><p>برای ادامه، یک فایل پشتیبان از اطلاعاتی که حساب مدیر اجازه دسترسی به آن‌ها دارد تهیه کن.</p><button id="dangerBackupButton" type="button" class="danger-payment-confirm">تهیه و دانلود بک اپ</button><p id="dangerBackupStatus" class="muted" role="status">پس از تکمیل موفق دانلود، مرحله بعد باز می‌شود.</p><div id="dangerAfterBackup" class="hidden"><button id="dangerRadicalNext" type="button">ادامه</button></div>';
   $("dangerBackupButton").onclick=downloadBackup;
   $("dangerRadicalNext").onclick=showRadical;
  };
