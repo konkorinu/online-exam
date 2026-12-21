@@ -653,10 +653,11 @@ window.examSupabaseReady.then(async()=>{
 const URL="https://gcpdxwbjtrfosadtxeod.supabase.co",KEY="sb_publishable_1jF0jF2bjv75vCwAyxD4aQ_nxynmTz9",db=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const initialLock=await db.from("app_settings").select("value").eq("key","site_locked").maybeSingle();
-if(initialLock.error||initialLock.data?.value==="true"){window.renderKonkorinuMemorial();return}
+if(initialLock.data?.value==="true"){window.renderKonkorinuMemorial();return}
+if(initialLock.error){document.documentElement.classList.remove("site-lock-pending");document.body.innerHTML='<main style="max-width:520px;margin:12vh auto;padding:28px;text-align:center;border-radius:26px;background:rgba(255,255,255,.82);backdrop-filter:blur(24px);font-family:Tahoma,Arial,sans-serif;color:#211638"><h1>سامانه موقتاً در دسترس نیست</h1><p>ارتباط با سرور برقرار نشد. چند لحظه بعد دوباره تلاش کنید.</p><button type="button" onclick="location.reload()">تلاش دوباره</button></main>';return}
 document.documentElement.classList.remove("site-lock-pending");
 let lockCheckBusy=false;
-const checkGlobalSiteLock=async()=>{if(lockCheckBusy||window.__konkorinuLocked)return;lockCheckBusy=true;try{const {data,error}=await db.from("app_settings").select("value").eq("key","site_locked").maybeSingle();if(error||data?.value==="true")window.renderKonkorinuMemorial()}catch(_){window.renderKonkorinuMemorial()}finally{lockCheckBusy=false}};
+const checkGlobalSiteLock=async()=>{if(lockCheckBusy||window.__konkorinuLocked)return;lockCheckBusy=true;try{const {data}=await db.from("app_settings").select("value").eq("key","site_locked").maybeSingle();if(data?.value==="true")window.renderKonkorinuMemorial()}catch(_){}finally{lockCheckBusy=false}};
 window.__konkorinuSiteLockTimer=setInterval(checkGlobalSiteLock,3000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkGlobalSiteLock()});
 applySeasonalTheme();setInterval(applySeasonalTheme,3600000);const rememberIdentity=(username,fullName)=>{try{localStorage.setItem("konkorinu:remembered-username",String(username||"").trim().toLowerCase());if(user?.id&&fullName)localStorage.setItem("konkorinu:profile:"+user.id,JSON.stringify({username:String(username||""),full_name:String(fullName),saved_at:new Date().toISOString()}))}catch{}};let user=null,profile=null,signup=false,attempt=null,exam=null,tick=null,heartbeatTick=null,attendanceTick=null,examListTick=null,left=0,deadlineAt=0,pendingAnswerSaves=0,currentQuestion=0,currentCategory=null,currentCategoryDuration=30,activeQuestions=[],allCategories=[],submissionBusy=false,schedulePublishTick=null;
@@ -1469,7 +1470,7 @@ window.addEventListener("offline",()=>{const n=$("saveIndicator");if(n&&attempt)
 
 db.auth.onAuthStateChange((_e,s)=>{if(!s?.user&&user){user=null;authView()}});
 (async()=>{let {data:{session}}=await db.auth.getSession();if(session)await boot();else authView()})();
-}).catch(err=>{window.renderKonkorinuMemorial();console.error("Online exam initialization failed",err)});
+}).catch(err=>{console.error("Online exam initialization failed",err);document.body.innerHTML='<main style="max-width:520px;margin:12vh auto;padding:28px;text-align:center;border-radius:26px;background:rgba(255,255,255,.82);backdrop-filter:blur(24px);font-family:Tahoma,Arial,sans-serif;color:#211638"><h1>سامانه موقتاً در دسترس نیست</h1><p>راه‌اندازی کامل نشد. دوباره تلاش کنید.</p><button type="button" onclick="location.reload()">تلاش دوباره</button></main>'});
 
 // Accept Persian, Arabic-Indic and Latin digits in text, search, phone and numeric fields.
 (()=>{const convert=s=>String(s??"").replace(/[۰-۹٠-٩]/g,ch=>String(ch.charCodeAt(0)-(ch>="۰"&&ch<="۹"?0x06f0:0x0660)));
