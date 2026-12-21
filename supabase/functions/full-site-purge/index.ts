@@ -10,7 +10,7 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
-async function emptyAndDeleteBucket(admin: ReturnType<typeof createClient>, bucketName: string) {
+async function emptyAndDeleteBucket(admin: any, bucketName: string) {
   const queue = [""];
   const visited = new Set<string>();
   const files: string[] = [];
@@ -99,7 +99,6 @@ Deno.serve(async (req: Request) => {
     };
 
     try {
-      await setLock("true");
       const { data: buckets, error: bucketListError } = await admin.storage.listBuckets();
       if (bucketListError) throw new Error("Could not list Storage buckets: " + bucketListError.message);
       for (const bucket of buckets || []) await emptyAndDeleteBucket(admin, bucket.name);
@@ -110,9 +109,9 @@ Deno.serve(async (req: Request) => {
 
       return json({ success: true, site_locked: true, deleted_auth_accounts: purgeResult.deleted_auth_users ?? null });
     } catch (error) {
-      // If storage cleanup or the database transaction fails, unlock the app
-      // so the authenticated administrator can retry; no false memorial screen.
-      try { await setLock("false"); } catch (_) {}
+      // The database RPC commits the final lock and data purge atomically.
+      // If storage cleanup or the RPC fails, no lock is left behind and the
+      // authenticated administrator can retry the operation.
       console.error("full-site-purge failed", error);
       return json({ error: "Full deletion did not finish. The site was unlocked for a retry." }, 500);
     }
