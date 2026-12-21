@@ -1177,7 +1177,7 @@ function setupDangerZone(){
    const tables={};for(const table of backupTables){const rows=[];for(let offset=0;;offset+=500){const {data,error}=await db.from(table).select("*").range(offset,offset+499);if(error)throw new Error(table+": "+error.message);const page=data||[];rows.push(...page);if(page.length<500)break}tables[table]=rows}
    const backup={format:"konkorinu-complete-admin-backup",version:1,created_at:new Date().toISOString(),note:"Export of admin-readable application tables. Supabase Auth credentials and secrets are intentionally excluded.",tables};
    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="RIP KONKORINU.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-   try{await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_created",metadata:{source:"danger_zone",filename:"RIP KONKORINU.json",tables:Object.keys(tables),row_counts:Object.fromEntries(Object.entries(tables).map(([k,v])=>[k,v.length]))})}catch(_){}
+   try{await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_created",metadata:{source:"danger_zone",filename:"RIP KONKORINU.json",tables:Object.keys(tables),row_counts:Object.fromEntries(Object.entries(tables).map(([k,v])=>[k,v.length]))}})}catch(_){}
    backupDone=true;status.textContent="بک‌آپ آماده و دانلود آغاز شد: RIP KONKORINU.json · "+Object.values(tables).reduce((n,v)=>n+v.length,0).toLocaleString("fa-IR")+" ردیف داده.";
    $("dangerAfterBackup").classList.remove("hidden");
   }catch(err){status.textContent="تهیه بک‌آپ کامل نشد: "+(err.message||String(err))+" · هنوز هیچ مرحله بعدی باز نشده است."}
