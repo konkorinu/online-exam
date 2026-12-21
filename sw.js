@@ -1,5 +1,5 @@
-const CACHE_NAME = "konkorinu-pwa-v25";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./offline.html"];
+const CACHE_NAME = "konkorinu-pwa-v27-theme-fix";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon.svg", "./offline.html"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
