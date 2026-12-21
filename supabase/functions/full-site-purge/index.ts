@@ -10,7 +10,7 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
-async function emptyAndDeleteBucket(admin: any, bucketName: string) {
+async function emptyAndDeleteBucket(admin: any, bucketName: string, bucketId = bucketName) {
   const queue = [""];
   const visited = new Set<string>();
   const files: string[] = [];
@@ -41,7 +41,7 @@ async function emptyAndDeleteBucket(admin: any, bucketName: string) {
     if (error) throw new Error("Storage deletion failed for " + bucketName + ": " + error.message);
   }
 
-  const { error: bucketError } = await admin.storage.deleteBucket(bucketName);
+  const { error: bucketError } = await admin.storage.deleteBucket(bucketId);
   if (bucketError) throw new Error("Bucket deletion failed for " + bucketName + ": " + bucketError.message);
 }
 
@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
     try {
       const { data: buckets, error: bucketListError } = await admin.storage.listBuckets();
       if (bucketListError) throw new Error("Could not list Storage buckets: " + bucketListError.message);
-      for (const bucket of buckets || []) await emptyAndDeleteBucket(admin, bucket.name);
+      for (const bucket of buckets || []) await emptyAndDeleteBucket(admin, bucket.name, bucket.id || bucket.name);
 
       const { data: purgeResult, error: purgeError } = await admin.rpc("purge_all_site_data");
       if (purgeError) throw new Error("Database purge failed: " + purgeError.message);
