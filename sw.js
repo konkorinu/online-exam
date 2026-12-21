@@ -1,4 +1,4 @@
-const CACHE_NAME = "konkorinu-pwa-v26-light-only";
+const CACHE_NAME = "konkorinu-pwa-v28-liquid-glass-full-purge";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon.svg", "./offline.html"];
 
 self.addEventListener("install", event => {
@@ -6,7 +6,13 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("konkorinu-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith("konkorinu-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+      .then(clients => Promise.all(clients.map(client => client.navigate(client.url).catch(() => null))))
+  );
 });
 
 self.addEventListener("fetch", event => {
