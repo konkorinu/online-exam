@@ -1240,15 +1240,48 @@ async function publishDueExams(){
 function setupDangerZone(){
  const root=$("dangerZoneContent");if(!root||root.dataset.ready)return;root.dataset.ready="1";
  root.innerHTML='<div class="danger-warning"><strong>حذف کامل اطلاعات سامانه</strong><p>این عملیات برگشت‌پذیر نیست.</p></div><button id="dangerStart" type="button" class="danger-start-button">ورود به مراحل حذف نهایی</button><div id="dangerFlow" class="danger-flow hidden" aria-live="polite"></div>';
- const flow=$("dangerFlow"),start=$("dangerStart");let countdown=null;
+ const flow=$("dangerFlow"),start=$("dangerStart");let countdown=null,backupDone=false;
  const stopCountdown=()=>{if(countdown){clearInterval(countdown);countdown=null}};
+ const downloadBlob=async(blob,filename)=>{
+  const canObjectUrl=typeof globalThis.URL!=="undefined"&&typeof globalThis.URL.createObjectURL==="function";
+  let href=null,objectUrl=false;
+  if(canObjectUrl){href=globalThis.URL.createObjectURL(blob);objectUrl=true}
+  else if(typeof FileReader!=="undefined"){
+   href=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error("خواندن فایل برای دانلود ناموفق بود"));reader.readAsDataURL(blob)});
+  }else if(typeof navigator!=="undefined"&&typeof navigator.share==="function"&&typeof File!=="undefined"){
+   const file=new File([blob],filename,{type:blob.type||"application/json"});
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"بک‌آپ کنکورینو"});return}
+   throw new Error("مرورگر این دستگاه روش دانلود فایل را پشتیبانی نمی‌کند.");
+  }else throw new Error("مرورگر این دستگاه امکان ساخت لینک دانلود فایل را ندارد.");
+  const a=document.createElement("a");a.href=href;a.download=filename;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
+  if(objectUrl&&typeof globalThis.URL.revokeObjectURL==="function")setTimeout(()=>globalThis.URL.revokeObjectURL(href),30000);
+ };
  const showCaptcha=()=>{resetCaptcha("danger");flow.innerHTML='<h3>مرحله اول</h3><div class="captcha-card" id="dangerCaptchaCard"><div class="captcha-head"><span class="captcha-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="captcha-copy"><strong>تأیید</strong></span><span id="dangerCaptchaStatus" class="captcha-status" role="status">…</span></div><label class="captcha-check" for="dangerCaptchaCheck"><input id="dangerCaptchaCheck" type="checkbox"><span class="captcha-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="captcha-label">من ربات نیستم</span></label></div><p id="dangerCaptchaMsg" class="muted"></p>';
   $("dangerCaptchaCheck").addEventListener("change",()=>beginCaptchaCheck("danger"));
   const watch=setInterval(()=>{if(!flow.isConnected||!$("dangerCaptchaStatus")){clearInterval(watch);return}if(captchaChecks.danger){clearInterval(watch);showEasyMath()}},250);
  };
  const showEasyMath=()=>{flow.innerHTML='<h3>مرحله دوم</h3><p>۷ + ۸ = ؟</p><form id="dangerEasyForm" class="danger-math-form"><input id="dangerEasyAnswer" inputmode="numeric" autocomplete="off" placeholder="پاسخ" required><button type="submit">ثبت</button></form><p id="dangerEasyMsg" class="muted"></p>';$("dangerEasyForm").onsubmit=e=>{e.preventDefault();if(normalizeDigits($("dangerEasyAnswer").value).trim()!=="15"){$("dangerEasyMsg").textContent="پاسخ نادرست است.";return}showSureQuestion()}};
- const showSureQuestion=()=>{flow.innerHTML='<h3>مرحله سوم</h3><p>آیا ادامه می‌دهید؟</p><div class="danger-actions"><button id="dangerSureYes" type="button">بله</button><button id="dangerSureNo" type="button" class="alt">نه</button></div><p id="dangerSureMsg" class="muted"></p>';$("dangerSureNo").onclick=()=>{$("dangerSureMsg").textContent="خب مرض داری تا اینجا اومدی؟ 😂💜";$("dangerSureYes").disabled=true;$("dangerSureNo").disabled=true};$("dangerSureYes").onclick=showRadical};
- const showRadical=()=>{flow.innerHTML='<h3>مرحله چهارم</h3><p>√۱۴۴ = ؟</p><form id="dangerRadicalForm" class="danger-math-form"><input id="dangerRadicalAnswer" inputmode="numeric" autocomplete="off" placeholder="پاسخ" required><button type="submit">ثبت</button></form><p id="dangerRadicalMsg" class="muted"></p>';$("dangerRadicalForm").onsubmit=e=>{e.preventDefault();if(normalizeDigits($("dangerRadicalAnswer").value).trim()!=="12"){$("dangerRadicalMsg").textContent="پاسخ نادرست است.";return}flow.innerHTML='<div class="danger-emotional-message">حسین خیلی سر این زحمت کشیده ها😭</div><button id="dangerNext" type="button">بعدی</button>';$("dangerNext").onclick=showFinalMath}};
+ const showSureQuestion=()=>{flow.innerHTML='<h3>مرحله سوم</h3><p>آیا ادامه می‌دهید؟</p><div class="danger-actions"><button id="dangerSureYes" type="button">بله</button><button id="dangerSureNo" type="button" class="alt">نه</button></div><p id="dangerSureMsg" class="muted"></p>';$("dangerSureNo").onclick=()=>{$("dangerSureMsg").textContent="خب مرض داری تا اینجا اومدی؟ 😂💜";$("dangerSureYes").disabled=true;$("dangerSureNo").disabled=true};$("dangerSureYes").onclick=showBackupGate};
+ const backupTables=["exam_categories","exams","exam_category_settings","questions","options","answer_keys","exam_allowed_users","profiles","exam_attempts","exam_activity_logs","app_settings"];
+ const showBackupGate=()=>{backupDone=false;flow.innerHTML='<h3>بک اپ</h3><p>برای ادامه، یک فایل پشتیبان از اطلاعاتی که حساب مدیر اجازه دسترسی به آن‌ها دارد تهیه کن.</p><button id="dangerBackupButton" type="button" class="danger-payment-confirm">تهیه و دانلود بک اپ</button><p id="dangerBackupStatus" class="muted" role="status">پس از تکمیل موفق دانلود، مرحله بعد باز می‌شود.</p><div id="dangerAfterBackup" class="hidden"><button id="dangerRadicalNext" type="button">رفتن به سؤال رادیکالی</button></div>';
+  $("dangerBackupButton").onclick=downloadBackup;
+ };
+ const downloadBackup=async()=>{
+  const btn=$("dangerBackupButton"),status=$("dangerBackupStatus");if(!btn||btn.disabled)return;btn.disabled=true;status.textContent="در حال جمع‌آوری اطلاعات برای بک اپ…";
+  try{
+   const tables={};
+   for(const table of backupTables){const rows=[];for(let offset=0;;offset+=500){const {data,error}=await db.from(table).select("*").range(offset,offset+499);if(error)throw new Error(table+": "+error.message);const page=data||[];rows.push(...page);if(page.length<500)break}tables[table]=rows}
+   const backup={format:"konkorinu-complete-admin-backup",version:2,created_at:new Date().toISOString(),note:"Admin-readable application data export. Supabase Auth credentials and secrets are not included.",tables};
+   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+   await downloadBlob(blob,"KONKORINU-BACKUP-"+new Date().toISOString().slice(0,10)+".json");
+   try{await db.from("exam_activity_logs").insert({actor_id:user.id,event_type:"backup_created",metadata:{source:"danger_zone",filename:"KONKORINU-BACKUP.json",tables:Object.keys(tables),row_counts:Object.fromEntries(Object.entries(tables).map(([k,v])=>[k,v.length]))}})}catch(_){}
+   backupDone=true;status.textContent="بک اپ آماده شد؛ دانلود فایل آغاز شد. تعداد ردیف‌ها: "+Object.values(tables).reduce((n,v)=>n+v.length,0).toLocaleString("fa-IR");
+   $("dangerAfterBackup").classList.remove("hidden");
+  }catch(err){backupDone=false;status.textContent="تهیه بک اپ کامل نشد: "+(err?.message||String(err))+" · هنوز هیچ مرحله بعدی باز نشده است."}
+  finally{btn.disabled=false}
+ };
+ const showRadical=()=>{if(!backupDone)return;flow.innerHTML='<h3>مرحله چهارم</h3><p>√۱۴۴ = ؟</p><form id="dangerRadicalForm" class="danger-math-form"><input id="dangerRadicalAnswer" inputmode="numeric" autocomplete="off" placeholder="پاسخ" required><button type="submit">ثبت</button></form><p id="dangerRadicalMsg" class="muted"></p>';$("dangerRadicalForm").onsubmit=e=>{e.preventDefault();if(normalizeDigits($("dangerRadicalAnswer").value).trim()!=="12"){$("dangerRadicalMsg").textContent="پاسخ نادرست است.";return}flow.innerHTML='<div class="danger-emotional-message">حسین خیلی سر این زحمت کشیده ها😭</div><button id="dangerNext" type="button">بعدی</button>';$("dangerNext").onclick=showFinalMath}};
+ $("dangerRadicalNext")?.addEventListener("click",showRadical);
  const showFinalMath=()=>{flow.innerHTML='<h3>مرحله پنجم</h3><p class="danger-final-expression" dir="ltr">√((2⁸ + 3⁵)²) × √(5² + 12²) − √((7⁴ − 5⁴)²) + ∛((11³)³) × (2⁶ − 3³) − √((13² − 5²)²) + (3⁴ − 2⁵)² = ؟</p><form id="dangerHardForm" class="danger-math-form"><input id="dangerHardAnswer" inputmode="numeric" autocomplete="off" placeholder="پاسخ" required><button type="submit">ثبت</button></form><p id="dangerHardMsg" class="muted"></p>';$("dangerHardForm").onsubmit=e=>{e.preventDefault();if(normalizeDigits($("dangerHardAnswer").value).replace(/[,\\s٬]/g,"").trim()!=="56215"){$("dangerHardMsg").textContent="پاسخ نادرست است.";return}showPaymentAndCountdown()}};
  const showPaymentAndCountdown=()=>{stopCountdown();flow.innerHTML='<div class="danger-payment-note"><h3>تأیید پرداخت</h3><p>مبلغ پنج میلیون تومان</p><p>برای پرداخت و هماهنگی با آقای مهندس نجفی تماس بگیرید:</p><p><bdi dir="ltr">۰۹۰۴۵۴۵۵۳۸۵</bdi></p></div><button id="dangerPaymentConfirmed" type="button" class="danger-payment-confirm">پرداخت تأیید شد</button><p id="dangerCountdown" class="danger-countdown">۰۵:۰۰</p><button id="dangerMemorialButton" type="button" disabled>حذف نهایی اطلاعات</button><p id="dangerLockStatus" class="muted"></p>';
   const confirm=$("dangerPaymentConfirmed"),out=$("dangerCountdown"),btn=$("dangerMemorialButton");let remaining=300;btn.disabled=true;
