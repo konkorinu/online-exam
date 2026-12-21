@@ -1,4 +1,4 @@
-const CACHE_NAME = "konkorinu-pwa-v27-global-lock";
+const CACHE_NAME = "konkorinu-pwa-v28-liquid-glass-full-purge";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon.svg", "./offline.html"];
 
 self.addEventListener("install", event => {
